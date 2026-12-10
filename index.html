@@ -51,8 +51,14 @@ footer { align-items:flex-end; pointer-events:none; }
 
 .cup .portrait { width:100%; height:100%; vertical-align:top; color:#ffe1a0; border:2px solid #e8c477; }
 .cup:has(.portrait) { text-decoration:none; }
+
+#cupPicker { max-width:min(620px,90vw); max-height:80dvh; color:white; background:#102b3b; border:1px solid #d5b66d; border-radius:16px; }
+#cupPicker::backdrop { background:#030914aa; }
+#cupPicker h2 { font-size:clamp(18px,3cqw,26px); }
+#cupPlayers { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+#cupPlayers button { display:flex; align-items:center; gap:8px; font-size:16px; overflow-wrap:anywhere; }
 </style></head><body><main id="stage"><header><span>✦ ЁЛКА ЧУДЕС · 2027</span><div class="line"><button id="fsButton" class="small" onclick="toggleFullscreen()">⛶ На весь экран</button><button class="small" onclick="sound('test')">♫ Звук</button><button class="small" onclick="show('menu')">⌂ Меню</button></div></header><div id="fsNotice" hidden role="status"><p id="fsMessage"></p><button class="small" style="margin-top:1cqw" onclick="document.getElementById('fsNotice').hidden=true">Закрыть</button></div>
-<section id="intro" class="active"><div style="font-size:4cqw">✦ ❄ ✦</div><h1>Ёлка чудес</h1><div class="year">2027</div><p>Новогоднее интерактивное шоу</p><button class="gold" onclick="sound('test');show('menu')">Начать праздник</button><span class="muted">Технический прототип 0.9</span></section>
+<section id="intro" class="active"><div style="font-size:4cqw">✦ ❄ ✦</div><h1>Ёлка чудес</h1><div class="year">2027</div><p>Новогоднее интерактивное шоу</p><button class="gold" onclick="sound('test');show('menu')">Начать праздник</button><span class="muted">Технический прототип 0.10</span></section>
 <section id="menu"><h2>Главное меню</h2><div class="menu"><button onclick="show('quiz')">🔐 Новогодний шифр</button><button onclick="show('cups')">🎄 Ёлка чудес</button><button onclick="show('scores')">🏆 Табло команд</button><button onclick="show('guests')">📷 Участники</button><button onclick="show('turn')">Чей ход?</button><button onclick="show('intro')">✨ Заставка</button></div><button class="small" onclick="resetAll()">Сбросить игру</button></section>
 <section id="guests">
   <h2>Участники</h2>
@@ -68,7 +74,7 @@ footer { align-items:flex-end; pointer-events:none; }
   <button class="small" id="backToGuests">К участникам</button>
 </section>
 <section id="quiz"><h2>Новогодний шифр</h2><p class="muted">Расшифруйте слово: А = 1, Б = 2, В = 3… (с буквой Ё)</p><div style="font-size:4.5cqw;letter-spacing:.3em;color:#ffe1a0;font-weight:800">7 · 13 · 12 · 1</div><div id="timer">00:30</div><div class="line"><button class="gold" onclick="start()">Старт</button><button onclick="pause()">Пауза</button><button onclick="resetTimer()">↺</button><button onclick="reveal()">Ответ</button></div><div id="answer" aria-live="polite"></div></section>
-<section id="cups" class="treepage"><h2>Ёлка чудес</h2><div class="star">★</div><div id="tree"></div><p id="cupTurn" class="muted" hidden></p><p id="status" class="muted" aria-live="polite"></p><button class="small" onclick="undo()">↶ Отменить последнее открытие</button></section>
+<section id="cups" class="treepage"><h2>Ёлка чудес</h2><div class="star">★</div><div id="tree"></div><p id="status" class="muted" aria-live="polite"></p><button class="small" onclick="undo()">↶ Отменить последнее открытие</button></section>
 <section id="scores"><h2>Табло команд</h2><div class="teamBoards"><div class="teamBoard"><div class="teamFaces" id="faces0"></div><button class="teamName" id="teamName0">Команда 1</button><div id="big0" class="year">0</div><div class="line"><button onclick="add(0,-1)">−1</button><button class="gold" onclick="add(0,1)">+1</button></div></div><div class="teamBoard"><div class="teamFaces" id="faces1"></div><button class="teamName" id="teamName1">Команда 2</button><div id="big1" class="year">0</div><div class="line"><button onclick="add(1,-1)">−1</button><button class="gold" onclick="add(1,1)">+1</button></div></div></div></section>
 <footer><div class="footerTeam"><div class="footerFaces" id="footFaces0"></div><div class="score"><span id="footName0">Команда 1:</span> <b id="s0">0</b> <button class="small" onclick="add(0,-1)">−</button> <button class="small" onclick="add(0,1)">+</button></div></div><div class="footerTeam"><div class="footerFaces" id="footFaces1"></div><div class="score"><span id="footName1">Команда 2:</span> <b id="s1">0</b> <button class="small" onclick="add(1,-1)">−</button> <button class="small" onclick="add(1,1)">+</button></div></div></footer><dialog id="guestCard" aria-labelledby="cardTitle">
 <form id="guestForm">
@@ -92,9 +98,13 @@ footer { align-items:flex-end; pointer-events:none; }
   <div class="cardActions"><button type="button" id="cancelCard">Отмена</button><button id="saveCard" class="gold">Сохранить</button></div>
 </form>
 </dialog>
-<aside id="achievements" aria-label="Достижения участника" aria-live="polite" hidden></aside></main>
+<aside id="achievements" aria-label="Достижения участника" aria-live="polite" hidden></aside><dialog id="cupPicker" aria-labelledby="cupPickerTitle">
+  <h2 id="cupPickerTitle"></h2>
+  <div id="cupPlayers"></div>
+  <form method="dialog"><button>Отмена</button></form>
+</dialog></main>
 <script>
-'use strict';const $=id=>document.getElementById(id);let scores=[0,0],opened=[],cupGuests={},activeGuestId=null,remaining=30000,deadline=0,interval=null,ctx;try{const saved=JSON.parse(localStorage.getItem('elka2027-v1'));if(saved){scores=saved.scores;opened=saved.opened;cupGuests=saved.cupGuests||{}}}catch(e){}function save(){try{localStorage.setItem('elka2027-v1',JSON.stringify({scores,opened,cupGuests}))}catch(e){}}function sound(type){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();const notes=type==='end'?[523,392,262]:type==='open'?[659,880]:[523,659,784];notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.23)})}catch(e){}}function show(id){if(id!=='quiz')pause();document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id))}function update(){scores.forEach((v,i)=>{$('s'+i).textContent=v;$('big'+i).textContent=v});document.querySelectorAll('.cup').forEach(b=>{const on=opened.includes(+b.dataset.n);b.classList.toggle('open',on);b.setAttribute('aria-pressed',String(on))});$('status').textContent=`Открыто ${opened.length} из 31 · Осталось ${31-opened.length}`;save();$('tree').dispatchEvent(new Event('cupschange'))}function add(i,n){scores[i]=Math.max(0,scores[i]+n);update();if(n>0)sound('open')}let n=0;[1,2,3,4,5,7,9].forEach(count=>{const row=document.createElement('div');row.className='branch';for(let j=0;j<count;j++){const b=document.createElement('button'),v=++n;b.className='cup';b.dataset.n=v;b.textContent=v;b.onclick=()=>{if(!opened.includes(v)){opened.push(v);if(activeGuestId)cupGuests[v]=activeGuestId;sound('open');update()}};row.append(b)}$('tree').append(row)});function undo(){delete cupGuests[opened.pop()];update()}function renderTimer(){const s=Math.ceil(remaining/1000);$('timer').textContent='00:'+String(s).padStart(2,'0');$('timer').style.color=s<=5?'#ff9b86':''}function tick(){remaining=Math.max(0,deadline-Date.now());renderTimer();if(!remaining){clearInterval(interval);interval=null;sound('end')}}function start(){if(interval||!remaining)return;sound('open');deadline=Date.now()+remaining;interval=setInterval(tick,100)}function pause(){if(interval){remaining=Math.max(0,deadline-Date.now());clearInterval(interval);interval=null;renderTimer()}}function resetTimer(){pause();remaining=30000;$('answer').textContent='';renderTimer()}function reveal(){pause();$('answer').textContent='Правильный ответ: ЁЛКА 🎄';sound('test')}function resetAll(){if(confirm('Обнулить баллы и закрыть все стаканчики?')){scores=[0,0];opened=[];cupGuests={};resetTimer();update()}}for(let i=0;i<36;i++){const s=document.createElement('span');s.className='snow';s.textContent='❄';s.style.cssText=`left:${(i*37)%100}%;font-size:${.5+(i%4)*.35}cqw;animation-duration:${8+i%9}s;animation-delay:-${i%13}s`;$('stage').prepend(s)}update();renderTimer();
+'use strict';const $=id=>document.getElementById(id);let scores=[0,0],opened=[],cupGuests={},remaining=30000,deadline=0,interval=null,ctx;try{const saved=JSON.parse(localStorage.getItem('elka2027-v1'));if(saved){scores=saved.scores;opened=saved.opened;cupGuests=saved.cupGuests||{}}}catch(e){}function save(){try{localStorage.setItem('elka2027-v1',JSON.stringify({scores,opened,cupGuests}))}catch(e){}}function sound(type){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();const notes=type==='end'?[523,392,262]:type==='open'?[659,880]:[523,659,784];notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.23)})}catch(e){}}function show(id){if(id!=='quiz')pause();document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id))}function update(){scores.forEach((v,i)=>{$('s'+i).textContent=v;$('big'+i).textContent=v});document.querySelectorAll('.cup').forEach(b=>{const on=opened.includes(+b.dataset.n);b.classList.toggle('open',on);b.setAttribute('aria-pressed',String(on))});$('status').textContent=`Открыто ${opened.length} из 31 · Осталось ${31-opened.length}`;save();$('tree').dispatchEvent(new Event('cupschange'))}function add(i,n){scores[i]=Math.max(0,scores[i]+n);update();if(n>0)sound('open')}let n=0;[1,2,3,4,5,7,9].forEach(count=>{const row=document.createElement('div');row.className='branch';for(let j=0;j<count;j++){const b=document.createElement('button'),v=++n;b.className='cup';b.dataset.n=v;b.textContent=v;b.onclick=()=>{if(!opened.includes(v))$('tree').dispatchEvent(new CustomEvent('choosecup',{detail:v}))};row.append(b)}$('tree').append(row)});function undo(){delete cupGuests[opened.pop()];update()}function renderTimer(){const s=Math.ceil(remaining/1000);$('timer').textContent='00:'+String(s).padStart(2,'0');$('timer').style.color=s<=5?'#ff9b86':''}function tick(){remaining=Math.max(0,deadline-Date.now());renderTimer();if(!remaining){clearInterval(interval);interval=null;sound('end')}}function start(){if(interval||!remaining)return;sound('open');deadline=Date.now()+remaining;interval=setInterval(tick,100)}function pause(){if(interval){remaining=Math.max(0,deadline-Date.now());clearInterval(interval);interval=null;renderTimer()}}function resetTimer(){pause();remaining=30000;$('answer').textContent='';renderTimer()}function reveal(){pause();$('answer').textContent='Правильный ответ: ЁЛКА 🎄';sound('test')}function resetAll(){if(confirm('Обнулить баллы и закрыть все стаканчики?')){scores=[0,0];opened=[];cupGuests={};resetTimer();update()}}for(let i=0;i<36;i++){const s=document.createElement('span');s.className='snow';s.textContent='❄';s.style.cssText=`left:${(i*37)%100}%;font-size:${.5+(i%4)*.35}cqw;animation-duration:${8+i%9}s;animation-delay:-${i%13}s`;$('stage').prepend(s)}update();renderTimer();
 
 function fullscreenActive(){return document.fullscreenElement||document.webkitFullscreenElement||document.webkitCurrentFullScreenElement;}
 function fullscreenNotice(message){$('fsMessage').textContent=message;$('fsNotice').hidden=false;}
@@ -350,13 +360,38 @@ syncFullscreen();
       cup.setAttribute('aria-label', guest ? 'Стаканчик ' + number + ' — ' + guest.name : 'Стаканчик ' + number);
     }
   }
+  $('tree').addEventListener('choosecup', ({detail: number}) => {
+    const picker = $('cupPicker');
+    const players = $('cupPlayers');
+    $('cupPickerTitle').textContent = 'Кто открыл стаканчик №' + number + '?';
+    players.replaceChildren();
+    function markCup(guest) {
+      if (opened.includes(number)) return;
+      opened.push(number);
+      if (guest) cupGuests[number] = guest.id;
+      picker.close();
+      sound('open');
+      update();
+    }
+    for (const guest of state.guests) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.append(portrait(guest), document.createTextNode(guest.name));
+      button.onclick = () => markCup(guest);
+      players.append(button);
+    }
+    if (!state.guests.length) {
+      const fallback = document.createElement('button');
+      fallback.textContent = 'Отметить без участника';
+      fallback.onclick = () => markCup(null);
+      players.append(fallback);
+    }
+    picker.showModal();
+  });
   $('tree').addEventListener('cupschange', renderCupGuests);
   function renderDraw() {
     const chosen = $('chosenGuest');
     const last = state.guests.find(g => g.id === state.drawn[state.drawn.length-1]);
-    activeGuestId = last?.id ?? null;
-    $('cupTurn').hidden = !last;
-    $('cupTurn').textContent = last ? 'Открывает: ' + last.name : '';
     chosen.replaceChildren();
     if (last) {
       const name = document.createElement('h3');
