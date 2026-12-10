@@ -44,8 +44,12 @@ footer { align-items:flex-end; pointer-events:none; }
 #cropPanel[hidden],#cardError:empty { display:none; }
 #cropPanel>div { flex:1; } .cardActions { justify-content:flex-end; }
 .eventRow { margin-bottom:5px; } #guestList { width:min(82cqw,100%); }
+
+.avatarTrigger { display:grid; padding:0; flex:none; border-radius:50%; }
+#achievements { position:fixed; z-index:20; width:min(300px, calc(100vw - 24px)); max-height:40dvh; overflow:auto; overflow-wrap:anywhere; padding:12px; background:#102b3b; border:1px solid #d5b66d; border-radius:12px; font:16px system-ui; }
+#achievements p { margin-top:6px; }
 </style></head><body><main id="stage"><header><span>✦ ЁЛКА ЧУДЕС · 2027</span><div class="line"><button id="fsButton" class="small" onclick="toggleFullscreen()">⛶ На весь экран</button><button class="small" onclick="sound('test')">♫ Звук</button><button class="small" onclick="show('menu')">⌂ Меню</button></div></header><div id="fsNotice" hidden role="status"><p id="fsMessage"></p><button class="small" style="margin-top:1cqw" onclick="document.getElementById('fsNotice').hidden=true">Закрыть</button></div>
-<section id="intro" class="active"><div style="font-size:4cqw">✦ ❄ ✦</div><h1>Ёлка чудес</h1><div class="year">2027</div><p>Новогоднее интерактивное шоу</p><button class="gold" onclick="sound('test');show('menu')">Начать праздник</button><span class="muted">Технический прототип 0.7</span></section>
+<section id="intro" class="active"><div style="font-size:4cqw">✦ ❄ ✦</div><h1>Ёлка чудес</h1><div class="year">2027</div><p>Новогоднее интерактивное шоу</p><button class="gold" onclick="sound('test');show('menu')">Начать праздник</button><span class="muted">Технический прототип 0.8</span></section>
 <section id="menu"><h2>Главное меню</h2><div class="menu"><button onclick="show('quiz')">🔐 Новогодний шифр</button><button onclick="show('cups')">🎄 Ёлка чудес</button><button onclick="show('scores')">🏆 Табло команд</button><button onclick="show('guests')">📷 Участники</button><button onclick="show('turn')">Чей ход?</button><button onclick="show('intro')">✨ Заставка</button></div><button class="small" onclick="resetAll()">Сбросить игру</button></section>
 <section id="guests">
   <h2>Участники</h2>
@@ -85,7 +89,7 @@ footer { align-items:flex-end; pointer-events:none; }
   <div class="cardActions"><button type="button" id="cancelCard">Отмена</button><button id="saveCard" class="gold">Сохранить</button></div>
 </form>
 </dialog>
-</main>
+<aside id="achievements" aria-label="Достижения участника" aria-live="polite" hidden></aside></main>
 <script>
 'use strict';const $=id=>document.getElementById(id);let scores=[0,0],opened=[],remaining=30000,deadline=0,interval=null,ctx;try{const saved=JSON.parse(localStorage.getItem('elka2027-v1'));if(saved){scores=saved.scores;opened=saved.opened}}catch(e){}function save(){try{localStorage.setItem('elka2027-v1',JSON.stringify({scores,opened}))}catch(e){}}function sound(type){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();const notes=type==='end'?[523,392,262]:type==='open'?[659,880]:[523,659,784];notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.23)})}catch(e){}}function show(id){if(id!=='quiz')pause();document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id))}function update(){scores.forEach((v,i)=>{$('s'+i).textContent=v;$('big'+i).textContent=v});document.querySelectorAll('.cup').forEach(b=>{const on=opened.includes(+b.dataset.n);b.classList.toggle('open',on);b.setAttribute('aria-pressed',String(on))});$('status').textContent=`Открыто ${opened.length} из 31 · Осталось ${31-opened.length}`;save()}function add(i,n){scores[i]=Math.max(0,scores[i]+n);update();if(n>0)sound('open')}let n=0;[1,2,3,4,5,7,9].forEach(count=>{const row=document.createElement('div');row.className='branch';for(let j=0;j<count;j++){const b=document.createElement('button'),v=++n;b.className='cup';b.dataset.n=v;b.textContent=v;b.onclick=()=>{if(!opened.includes(v)){opened.push(v);sound('open');update()}};row.append(b)}$('tree').append(row)});function undo(){opened.pop();update()}function renderTimer(){const s=Math.ceil(remaining/1000);$('timer').textContent='00:'+String(s).padStart(2,'0');$('timer').style.color=s<=5?'#ff9b86':''}function tick(){remaining=Math.max(0,deadline-Date.now());renderTimer();if(!remaining){clearInterval(interval);interval=null;sound('end')}}function start(){if(interval||!remaining)return;sound('open');deadline=Date.now()+remaining;interval=setInterval(tick,100)}function pause(){if(interval){remaining=Math.max(0,deadline-Date.now());clearInterval(interval);interval=null;renderTimer()}}function resetTimer(){pause();remaining=30000;$('answer').textContent='';renderTimer()}function reveal(){pause();$('answer').textContent='Правильный ответ: ЁЛКА 🎄';sound('test')}function resetAll(){if(confirm('Обнулить баллы и закрыть все стаканчики?')){scores=[0,0];opened=[];resetTimer();update()}}for(let i=0;i<36;i++){const s=document.createElement('span');s.className='snow';s.textContent='❄';s.style.cssText=`left:${(i*37)%100}%;font-size:${.5+(i%4)*.35}cqw;animation-duration:${8+i%9}s;animation-delay:-${i%13}s`;$('stage').prepend(s)}update();renderTimer();
 
@@ -146,12 +150,8 @@ syncFullscreen();
       footerFaces.replaceChildren();
       faces.replaceChildren();
       for (const guest of state.guests.filter(g => g.team === key)) {
-        const node = portrait(guest);
-        node.title = guest.name;
-        node.setAttribute('role', 'img');
-        node.setAttribute('aria-label', guest.name);
-        footerFaces.append(node.cloneNode(true));
-        faces.append(node);
+        footerFaces.append(achievementButton(guest));
+        faces.append(achievementButton(guest));
       }
     });
   }
@@ -166,6 +166,56 @@ syncFullscreen();
       $('chosenGuest').textContent = message;
       return false;
     }
+  }
+  const achievements = $('achievements');
+  let activeAvatar;
+  function closeAchievements() {
+    achievements.hidden = true;
+    activeAvatar?.setAttribute('aria-expanded', 'false');
+    activeAvatar = null;
+  }
+  document.addEventListener('pointerdown', event => {
+    if (!activeAvatar?.contains(event.target) && !achievements.contains(event.target)) closeAchievements();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeAchievements();
+  });
+  window.addEventListener('resize', closeAchievements);
+  window.addEventListener('scroll', event => {
+    if (event.target !== achievements) closeAchievements();
+  }, true);
+  function achievementButton(guest) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'avatarTrigger';
+    button.setAttribute('aria-label', 'Достижения: ' + guest.name);
+    button.setAttribute('aria-controls', achievements.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.append(portrait(guest));
+    button.onclick = () => {
+      const wasOpen = activeAvatar === button;
+      closeAchievements();
+      if (wasOpen) return;
+      const name = document.createElement('strong');
+      name.textContent = guest.name;
+      const points = document.createElement('p');
+      points.textContent = 'Личные очки: ' + (guest.points ?? 0);
+      achievements.replaceChildren(name, points);
+      for (const entry of guest.events || []) {
+        const line = document.createElement('p');
+        line.textContent = [entry.contest, entry.gift && '🎁 ' + entry.gift].filter(Boolean).join(' · ');
+        achievements.append(line);
+      }
+      activeAvatar = button;
+      button.setAttribute('aria-expanded', 'true');
+      achievements.hidden = false;
+      const rect = button.getBoundingClientRect();
+      const left = rect.left + (rect.width - achievements.offsetWidth) / 2;
+      achievements.style.left = Math.max(12, Math.min(left, window.innerWidth - achievements.offsetWidth - 12)) + 'px';
+      const above = rect.top - achievements.offsetHeight - 8;
+      achievements.style.top = (above >= 8 ? above : Math.min(rect.bottom + 8, window.innerHeight - achievements.offsetHeight - 8)) + 'px';
+    };
+    return button;
   }
   function portrait(guest) {
     const node = document.createElement(guest.photo ? 'img' : 'span');
@@ -296,7 +346,7 @@ syncFullscreen();
     if (last) {
       const name = document.createElement('h3');
       name.textContent = last.name;
-      chosen.append(portrait(last), name, document.createTextNode(teamLabel(last.team)));
+      chosen.append(achievementButton(last), name, document.createTextNode(teamLabel(last.team)));
     } else {
       chosen.textContent = state.guests.length ? 'Кто начнёт?' : 'Сначала добавьте участников.';
     }
@@ -305,6 +355,7 @@ syncFullscreen();
       ? 'Начать новый круг' : 'Выбрать участника';
   }
   function render() {
+    closeAchievements();
     renderTeams();
     const list = $('guestList');
     list.replaceChildren();
@@ -332,7 +383,7 @@ syncFullscreen();
       edit.onclick = () => openCard(guest);
       const points = document.createElement('b');
       points.textContent = 'Очки: ' + (guest.points || 0);
-      row.append(portrait(guest), name, document.createTextNode(teamLabel(guest.team)), points, edit, remove);
+      row.append(achievementButton(guest), name, document.createTextNode(teamLabel(guest.team)), points, edit, remove);
       list.append(row);
     }
     renderDraw();
