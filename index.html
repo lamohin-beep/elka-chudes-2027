@@ -31,17 +31,25 @@ footer { align-items:flex-end; pointer-events:none; }
 .footerFaces { display:flex; gap:.3cqw; max-width:min(100%,25cqw); overflow-x:auto; padding:.2cqw; margin-bottom:.2cqw; }
 .footerFaces:empty { display:none; }
 .footerFaces .portrait { width:3cqw; height:3cqw; font-size:1.4cqw; border:1px solid #e8c477; }
+
+#guestCard { color:white; background:#102b3b; border:1px solid #d5b66d; border-radius:16px; width:min(680px,94vw); max-height:84dvh; padding:20px; font:16px system-ui; }
+#guestCard::backdrop { background:#030914cc; }
+#guestCard form,#guestCard label { display:grid; gap:6px; }
+#guestCard form { gap:14px; }
+#guestCard h2 { font-size:26px; } #guestCard h3 { margin:0; }
+#guestCard input,#guestCard select { min-width:0; width:100%; font:inherit; padding:6px; box-sizing:border-box; }
+.cardFields,.eventRow,.cardActions,#cropPanel { display:flex; gap:10px; align-items:center; }
+.cardFields { flex-wrap:wrap; } .cardFields label { flex:1 1 125px; }
+#cropPreview { width:min(150px,30vw); border-radius:50%; }
+#cropPanel[hidden],#cardError:empty { display:none; }
+#cropPanel>div { flex:1; } .cardActions { justify-content:flex-end; }
+.eventRow { margin-bottom:5px; } #guestList { width:min(82cqw,100%); }
 </style></head><body><main id="stage"><header><span>✦ ЁЛКА ЧУДЕС · 2027</span><div class="line"><button id="fsButton" class="small" onclick="toggleFullscreen()">⛶ На весь экран</button><button class="small" onclick="sound('test')">♫ Звук</button><button class="small" onclick="show('menu')">⌂ Меню</button></div></header><div id="fsNotice" hidden role="status"><p id="fsMessage"></p><button class="small" style="margin-top:1cqw" onclick="document.getElementById('fsNotice').hidden=true">Закрыть</button></div>
-<section id="intro" class="active"><div style="font-size:4cqw">✦ ❄ ✦</div><h1>Ёлка чудес</h1><div class="year">2027</div><p>Новогоднее интерактивное шоу</p><button class="gold" onclick="sound('test');show('menu')">Начать праздник</button><span class="muted">Технический прототип 0.6</span></section>
+<section id="intro" class="active"><div style="font-size:4cqw">✦ ❄ ✦</div><h1>Ёлка чудес</h1><div class="year">2027</div><p>Новогоднее интерактивное шоу</p><button class="gold" onclick="sound('test');show('menu')">Начать праздник</button><span class="muted">Технический прототип 0.7</span></section>
 <section id="menu"><h2>Главное меню</h2><div class="menu"><button onclick="show('quiz')">🔐 Новогодний шифр</button><button onclick="show('cups')">🎄 Ёлка чудес</button><button onclick="show('scores')">🏆 Табло команд</button><button onclick="show('guests')">📷 Участники</button><button onclick="show('turn')">Чей ход?</button><button onclick="show('intro')">✨ Заставка</button></div><button class="small" onclick="resetAll()">Сбросить игру</button></section>
 <section id="guests">
   <h2>Участники</h2>
-  <form id="guestForm">
-    <input id="guestName" aria-label="Имя участника" placeholder="Имя участника" maxlength="32" required>
-    <select id="guestTeam" aria-label="Команда"><option value="Команда 1">Команда 1</option><option value="Команда 2">Команда 2</option></select>
-    <label>Фото <input id="guestFile" type="file" accept="image/*" aria-label="Снять или выбрать фото участника"></label>
-    <button class="gold" type="submit">Добавить</button>
-  </form>
+  <button class="gold" id="newGuest">Добавить участника</button>
   <p id="guestMessage" class="muted" role="status">Фото по желанию. Участники сохраняются на этом устройстве.</p>
   <div id="guestList" aria-label="Список участников"></div>
   <button class="small" id="toDraw">Чей ход?</button>
@@ -55,7 +63,29 @@ footer { align-items:flex-end; pointer-events:none; }
 <section id="quiz"><h2>Новогодний шифр</h2><p class="muted">Расшифруйте слово: А = 1, Б = 2, В = 3… (с буквой Ё)</p><div style="font-size:4.5cqw;letter-spacing:.3em;color:#ffe1a0;font-weight:800">7 · 13 · 12 · 1</div><div id="timer">00:30</div><div class="line"><button class="gold" onclick="start()">Старт</button><button onclick="pause()">Пауза</button><button onclick="resetTimer()">↺</button><button onclick="reveal()">Ответ</button></div><div id="answer" aria-live="polite"></div></section>
 <section id="cups" class="treepage"><h2>Ёлка чудес</h2><div class="star">★</div><div id="tree"></div><p id="status" class="muted" aria-live="polite"></p><button class="small" onclick="undo()">↶ Отменить последнее открытие</button></section>
 <section id="scores"><h2>Табло команд</h2><div class="teamBoards"><div class="teamBoard"><div class="teamFaces" id="faces0"></div><button class="teamName" id="teamName0">Команда 1</button><div id="big0" class="year">0</div><div class="line"><button onclick="add(0,-1)">−1</button><button class="gold" onclick="add(0,1)">+1</button></div></div><div class="teamBoard"><div class="teamFaces" id="faces1"></div><button class="teamName" id="teamName1">Команда 2</button><div id="big1" class="year">0</div><div class="line"><button onclick="add(1,-1)">−1</button><button class="gold" onclick="add(1,1)">+1</button></div></div></div></section>
-<footer><div class="footerTeam"><div class="footerFaces" id="footFaces0"></div><div class="score"><span id="footName0">Команда 1:</span> <b id="s0">0</b> <button class="small" onclick="add(0,-1)">−</button> <button class="small" onclick="add(0,1)">+</button></div></div><div class="footerTeam"><div class="footerFaces" id="footFaces1"></div><div class="score"><span id="footName1">Команда 2:</span> <b id="s1">0</b> <button class="small" onclick="add(1,-1)">−</button> <button class="small" onclick="add(1,1)">+</button></div></div></footer></main>
+<footer><div class="footerTeam"><div class="footerFaces" id="footFaces0"></div><div class="score"><span id="footName0">Команда 1:</span> <b id="s0">0</b> <button class="small" onclick="add(0,-1)">−</button> <button class="small" onclick="add(0,1)">+</button></div></div><div class="footerTeam"><div class="footerFaces" id="footFaces1"></div><div class="score"><span id="footName1">Команда 2:</span> <b id="s1">0</b> <button class="small" onclick="add(1,-1)">−</button> <button class="small" onclick="add(1,1)">+</button></div></div></footer><dialog id="guestCard" aria-labelledby="cardTitle">
+<form id="guestForm">
+  <h2 id="cardTitle">Участник</h2>
+  <div class="cardFields">
+    <label>Имя <input id="guestName" maxlength="32" required></label>
+    <label>Команда <select id="guestTeam"><option value="Команда 1">Команда 1</option><option value="Команда 2">Команда 2</option><option value="">Личная игра</option></select></label>
+    <label>Личные очки <input id="personalPoints" type="number" step="1" min="0" max="999999" required></label>
+  </div>
+  <label>Выбрать или заменить фото <input id="guestFile" type="file" accept="image/*"></label>
+  <div id="cropPanel" hidden><canvas id="cropPreview" width="256" height="256" aria-label="Предпросмотр аватарки"></canvas>
+    <div><label>Масштаб <input id="zoom" type="range" min="1" max="4" step=".05"></label>
+    <label>По горизонтали <input id="cropX" type="range" min="0" max="100"></label>
+    <label>По вертикали <input id="cropY" type="range" min="0" max="100"></label></div>
+  </div>
+  <h3>Конкурсы и подарки</h3>
+  <div id="eventRows"></div>
+  <button type="button" id="newEvent">+ Записать участие</button>
+  <datalist id="contestNames"><option>Новогодний шифр</option><option>Ёлка чудес</option></datalist>
+  <p id="cardError" role="status"></p>
+  <div class="cardActions"><button type="button" id="cancelCard">Отмена</button><button id="saveCard" class="gold">Сохранить</button></div>
+</form>
+</dialog>
+</main>
 <script>
 'use strict';const $=id=>document.getElementById(id);let scores=[0,0],opened=[],remaining=30000,deadline=0,interval=null,ctx;try{const saved=JSON.parse(localStorage.getItem('elka2027-v1'));if(saved){scores=saved.scores;opened=saved.opened}}catch(e){}function save(){try{localStorage.setItem('elka2027-v1',JSON.stringify({scores,opened}))}catch(e){}}function sound(type){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();const notes=type==='end'?[523,392,262]:type==='open'?[659,880]:[523,659,784];notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.16;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.13,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.23)})}catch(e){}}function show(id){if(id!=='quiz')pause();document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id))}function update(){scores.forEach((v,i)=>{$('s'+i).textContent=v;$('big'+i).textContent=v});document.querySelectorAll('.cup').forEach(b=>{const on=opened.includes(+b.dataset.n);b.classList.toggle('open',on);b.setAttribute('aria-pressed',String(on))});$('status').textContent=`Открыто ${opened.length} из 31 · Осталось ${31-opened.length}`;save()}function add(i,n){scores[i]=Math.max(0,scores[i]+n);update();if(n>0)sound('open')}let n=0;[1,2,3,4,5,7,9].forEach(count=>{const row=document.createElement('div');row.className='branch';for(let j=0;j<count;j++){const b=document.createElement('button'),v=++n;b.className='cup';b.dataset.n=v;b.textContent=v;b.onclick=()=>{if(!opened.includes(v)){opened.push(v);sound('open');update()}};row.append(b)}$('tree').append(row)});function undo(){opened.pop();update()}function renderTimer(){const s=Math.ceil(remaining/1000);$('timer').textContent='00:'+String(s).padStart(2,'0');$('timer').style.color=s<=5?'#ff9b86':''}function tick(){remaining=Math.max(0,deadline-Date.now());renderTimer();if(!remaining){clearInterval(interval);interval=null;sound('end')}}function start(){if(interval||!remaining)return;sound('open');deadline=Date.now()+remaining;interval=setInterval(tick,100)}function pause(){if(interval){remaining=Math.max(0,deadline-Date.now());clearInterval(interval);interval=null;renderTimer()}}function resetTimer(){pause();remaining=30000;$('answer').textContent='';renderTimer()}function reveal(){pause();$('answer').textContent='Правильный ответ: ЁЛКА 🎄';sound('test')}function resetAll(){if(confirm('Обнулить баллы и закрыть все стаканчики?')){scores=[0,0];opened=[];resetTimer();update()}}for(let i=0;i<36;i++){const s=document.createElement('span');s.className='snow';s.textContent='❄';s.style.cssText=`left:${(i*37)%100}%;font-size:${.5+(i%4)*.35}cqw;animation-duration:${8+i%9}s;animation-delay:-${i%13}s`;$('stage').prepend(s)}update();renderTimer();
 
@@ -87,7 +117,7 @@ syncFullscreen();
     return;
   }
   const teamKeys = ['Команда 1', 'Команда 2'];
-  function teamLabel(key) { return state.teamNames?.[teamKeys.indexOf(key)] || key; }
+  function teamLabel(key) { if (!key) return "Личная игра"; return state.teamNames?.[teamKeys.indexOf(key)] || key; }
   teamKeys.forEach((key, index) => {
     $('teamName' + index).onclick = () => {
       const proposed = prompt('Название команды (до 32 символов)', teamLabel(key));
@@ -148,20 +178,117 @@ syncFullscreen();
     }
     return node;
   }
-  async function thumbnail(file) {
-    const url = URL.createObjectURL(file);
+  const card = $('guestCard');
+  const preview = $('cropPreview');
+  let editing, source, image, loadNumber = 0;
+  function paint() {
+    if (!image) return;
+    const w = image.naturalWidth, h = image.naturalHeight;
+    const side = Math.min(w, h) / Number($('zoom').value);
+    preview.getContext('2d').drawImage(image, (w-side)*$('cropX').value/100,
+      (h-side)*$('cropY').value/100, side, side, 0, 0, preview.width, preview.height);
+  }
+  for (const id of ['zoom','cropX','cropY']) $(id).oninput = paint;
+  async function loadPhoto(url, resize, crop = {}) {
+    const ticket = ++loadNumber;
+    $('saveCard').disabled = true;
+    $('cardError').textContent = '';
     try {
       const img = new Image();
       img.src = url;
       await img.decode();
-      const side = Math.min(img.naturalWidth, img.naturalHeight);
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 256;
-      canvas.getContext('2d').drawImage(img, (img.naturalWidth-side)/2,
-        (img.naturalHeight-side)/2, side, side, 0, 0, 256, 256);
-      return canvas.toDataURL('image/jpeg', 0.78);
-    } finally { URL.revokeObjectURL(url); }
+      if (ticket !== loadNumber) return;
+      let nextSource = url;
+      if (resize) {
+        const scale = Math.min(1, 768 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        nextSource = canvas.toDataURL('image/jpeg', .77);
+      }
+      source = nextSource;
+      image = img;
+      $('zoom').value = crop.zoom ?? 1;
+      $('cropX').value = crop.x ?? 50;
+      $('cropY').value = crop.y ?? 50;
+      $('cropPanel').hidden = false;
+      paint();
+    } catch {
+      if (ticket === loadNumber) $('cardError').textContent = 'Не удалось прочитать фото. Выберите другой снимок.';
+    } finally {
+      if (resize) URL.revokeObjectURL(url);
+      if (ticket === loadNumber) $('saveCard').disabled = false;
+    }
   }
+  $('guestFile').onchange = () => {
+    const file = $('guestFile').files[0];
+    if (file) loadPhoto(URL.createObjectURL(file), true);
+  };
+  function addEventRow(event = {}) {
+    const row = document.createElement('div');
+    row.className = 'eventRow';
+    for (const [field, label] of [['contest','Конкурс'], ['gift','Подарок']]) {
+      const input = document.createElement('input');
+      input.placeholder = label;
+      input.setAttribute('aria-label', label);
+      input.name = field;
+      input.maxLength = 100;
+      input.value = event[field] || '';
+      if (field === 'contest') input.setAttribute('list','contestNames');
+      row.append(input);
+    }
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '×';
+    remove.setAttribute('aria-label','Убрать запись');
+    remove.onclick = () => row.remove();
+    row.append(remove);
+    $('eventRows').append(row);
+  }
+  function openCard(guest) {
+    ++loadNumber;
+    editing = guest;
+    form.reset();
+    source = ''; image = null;
+    $('cropPanel').hidden = true;
+    $('saveCard').disabled = false;
+    $('cardError').textContent = '';
+    $('cardTitle').textContent = guest ? 'Карточка участника' : 'Новый участник';
+    $('guestName').value = guest?.name || '';
+    $('guestTeam').value = guest?.team ?? teamKeys[0];
+    $('personalPoints').value = guest?.points || 0;
+    $('eventRows').replaceChildren();
+    for (const entry of guest?.events || []) addEventRow(entry);
+    card.showModal();
+    card.scrollTop = 0;
+    if (guest?.photo) loadPhoto(guest.source || guest.photo, false, guest.crop);
+  }
+  $('newGuest').onclick = () => openCard(null);
+  $('cancelCard').onclick = () => card.close();
+  $('newEvent').onclick = () => addEventRow();
+  form.onsubmit = event => {
+    event.preventDefault();
+    if ($('saveCard').disabled) return;
+    const name = $('guestName').value.trim();
+    if (!name) { $('cardError').textContent = 'Введите имя.'; return; }
+    const events = Array.from($('eventRows').children, row => ({
+      contest: row.querySelector('[name=contest]').value.trim(),
+      gift: row.querySelector('[name=gift]').value.trim()
+    })).filter(e => e.contest || e.gift);
+    const guest = { ...editing, id: editing?.id || crypto.randomUUID(), name, team: $('guestTeam').value,
+      points: Number($('personalPoints').value), events };
+    if (image) Object.assign(guest, {source, photo: preview.toDataURL('image/jpeg', .8),
+      crop: {zoom: Number($('zoom').value), x: Number($('cropX').value), y: Number($('cropY').value)}});
+    const guests = editing ? state.guests.map(g => g.id === guest.id ? guest : g) : [...state.guests, guest];
+    if (!saveState({...state, guests})) {
+      $('cardError').textContent = 'Не удалось сохранить карточку. Проверьте свободное место.';
+      return;
+    }
+    card.close();
+    render();
+    notice('Сохранено: ' + name);
+  };
   function renderDraw() {
     const chosen = $('chosenGuest');
     const last = state.guests.find(g => g.id === state.drawn[state.drawn.length-1]);
@@ -198,32 +325,18 @@ syncFullscreen();
           notice('Участник удалён.');
         }
       };
-      row.append(portrait(guest), name, document.createTextNode(teamLabel(guest.team)), remove);
+      const edit = document.createElement('button');
+      edit.className = 'small';
+      edit.textContent = 'Карточка';
+      edit.setAttribute('aria-label','Карточка: ' + guest.name);
+      edit.onclick = () => openCard(guest);
+      const points = document.createElement('b');
+      points.textContent = 'Очки: ' + (guest.points || 0);
+      row.append(portrait(guest), name, document.createTextNode(teamLabel(guest.team)), points, edit, remove);
       list.append(row);
     }
     renderDraw();
   }
-  form.onsubmit = async event => {
-    event.preventDefault();
-    const button = form.querySelector('button');
-    if (button.disabled) return;
-    const name = $('guestName').value.trim();
-    if (!name) { notice('Введите имя участника.'); return; }
-    const team = $('guestTeam').value;
-    const file = $('guestFile').files[0];
-    button.disabled = true;
-    try {
-      const guest = { id: crypto.randomUUID(), name, team, photo: file ? await thumbnail(file) : '' };
-      if (saveState({ ...state, guests: [...state.guests, guest] })) {
-        $('guestName').value = '';
-        $('guestFile').value = '';
-        render();
-        notice('Добавлен участник: ' + name);
-      }
-    } catch {
-      notice('Не удалось добавить участника. Попробуйте фото JPEG или PNG.');
-    } finally { button.disabled = false; }
-  };
   $('drawGuest').onclick = () => {
     let drawn = state.drawn;
     let pool = state.guests.filter(g => !drawn.includes(g.id));
