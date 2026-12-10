@@ -1,8 +1,40 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ёлка чудес 2027</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#071021"><style>
 *{box-sizing:border-box}body{margin:0;background:#030914;color:#fff;font-family:system-ui,-apple-system,sans-serif;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden}#stage{width:min(100vw,177.777vh);height:min(100vh,56.25vw);position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#155448,#0b2038 55%,#071021);container-type:inline-size;font-size:2cqw}header{position:absolute;top:3%;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center;z-index:3;color:#f8d78a;font-size:1.6cqw}button{font:inherit;color:white;background:#173c50;border:1px solid #d5b66d;border-radius:1cqw;padding:.7em 1.2em;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.97)}button.gold{background:#e8c477;color:#152435;font-weight:800}button.small{font-size:1.5cqw;padding:.45em .8em}section{position:absolute;inset:12% 5% 13%;display:none;align-items:center;justify-content:center;flex-direction:column;gap:1.3cqw;text-align:center;z-index:2}section.active{display:flex}h1,h2,p{margin:0}h1{font-size:7cqw;line-height:1.05;color:#ffe1a0}h2{font-size:3.6cqw;color:#ffe1a0}.year{font-size:9cqw;font-weight:900;line-height:1;color:#f5d18a}.muted{color:#b9d1df;font-size:1.5cqw}.menu{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqw;width:75%}.menu button{padding:1.2em}.line{display:flex;gap:1cqw;align-items:center;justify-content:center;flex-wrap:wrap}footer{position:absolute;bottom:2%;left:4%;right:4%;display:flex;justify-content:space-between;align-items:center;z-index:3;font-size:1.6cqw}.score{background:#102b3b;border-radius:1cqw;padding:.5em 1em}.score b{color:#ffe1a0;font-size:1.4em}#timer{font-size:5cqw;font-weight:800;font-variant-numeric:tabular-nums}#answer{color:#a7f3c7;font-weight:700;min-height:1.5em}.snow{position:absolute;top:-5%;color:white;opacity:.5;animation:fall linear infinite;pointer-events:none}@keyframes fall{to{transform:translateY(65cqw)}}#tree{display:flex;flex-direction:column;align-items:center;gap:.45cqw}.branch{display:flex;gap:.55cqw}.cup{width:4.7cqw;height:4.7cqw;padding:0;border-radius:50%;background:radial-gradient(circle at 35% 25%,#369b72,#14523e);font-size:1.8cqw;font-weight:800;box-shadow:0 0 .7cqw #4aa77b55}.cup.open{background:#263845;color:#a6b4bd;border-color:#637580;box-shadow:none;text-decoration:line-through}.star{color:#ffdc83;font-size:3cqw;line-height:1}.treepage{gap:.4cqw}#status{min-height:1.4em} @media(prefers-reduced-motion:reduce){.snow{animation:none}}
-#stage{width:min(100vw,177.777dvh);height:min(100dvh,56.25vw)}html:fullscreen,html:-webkit-full-screen{background:#030914}#fsNotice{position:absolute;z-index:10;top:13%;left:15%;right:15%;padding:2cqw;background:#102b3b;border:1px solid #e8c477;border-radius:1cqw;text-align:center;box-shadow:0 0 2cqw #000}#fsNotice[hidden]{display:none}</style></head><body><main id="stage"><header><span>✦ ЁЛКА ЧУДЕС · 2027</span><div class="line"><button id="fsButton" class="small" onclick="toggleFullscreen()">⛶ На весь экран</button><button class="small" onclick="sound('test')">♫ Звук</button><button class="small" onclick="show('menu')">⌂ Меню</button></div></header><div id="fsNotice" hidden role="status"><p id="fsMessage"></p><button class="small" style="margin-top:1cqw" onclick="document.getElementById('fsNotice').hidden=true">Закрыть</button></div>
-<section id="intro" class="active"><div style="font-size:4cqw">✦ ❄ ✦</div><h1>Ёлка чудес</h1><div class="year">2027</div><p>Новогоднее интерактивное шоу</p><button class="gold" onclick="sound('test');show('menu')">Начать праздник</button><span class="muted">Технический прототип 0.3</span></section>
-<section id="menu"><h2>Главное меню</h2><div class="menu"><button onclick="show('quiz')">🔐 Новогодний шифр</button><button onclick="show('cups')">🎄 Ёлка чудес</button><button onclick="show('scores')">🏆 Табло команд</button><button onclick="show('intro')">✨ Заставка</button></div><button class="small" onclick="resetAll()">Сбросить игру</button></section>
+#stage{width:min(100vw,177.777dvh);height:min(100dvh,56.25vw)}html:fullscreen,html:-webkit-full-screen{background:#030914}#fsNotice{position:absolute;z-index:10;top:13%;left:15%;right:15%;padding:2cqw;background:#102b3b;border:1px solid #e8c477;border-radius:1cqw;text-align:center;box-shadow:0 0 2cqw #000}#fsNotice[hidden]{display:none}#guests { gap: .8cqw; }
+#guests form { display: grid; grid-template-columns: 2fr 1.4fr; gap: .6cqw; max-width: 62cqw; }
+#guests input, #guests select { font: inherit; min-width: 0; border-radius: .6cqw; padding: .5em; }
+#guests input[type=file] { color: #d9e8ef; font-size: .85em; }
+#guests, #turn { font-size: clamp(14px, 1.8cqw, 28px); }
+#guestList { overflow: auto; width: min(68cqw,100%); min-height: 0; }
+.guestRow { display: flex; align-items: center; gap: 1cqw; padding: .25em; text-align: left; }
+.guestRow strong { flex: 1; overflow-wrap: anywhere; }
+.portrait { display: inline-grid; place-items: center; width: 3em; height: 3em; flex: none; object-fit: cover; border-radius: 50%; background: #245849; color: #ffe1a0; }
+#chosenGuest .portrait { width: 15cqw; height: 15cqw; font-size: 7cqw; }
+#chosenGuest h3 { margin: .4em 0; overflow-wrap: anywhere; }
+#chosenGuest { max-width: 100%; }
+#guestMessage { color: #ffe1a0; }
+#menu .menu button { padding: .7em; }
+</style></head><body><main id="stage"><header><span>✦ ЁЛКА ЧУДЕС · 2027</span><div class="line"><button id="fsButton" class="small" onclick="toggleFullscreen()">⛶ На весь экран</button><button class="small" onclick="sound('test')">♫ Звук</button><button class="small" onclick="show('menu')">⌂ Меню</button></div></header><div id="fsNotice" hidden role="status"><p id="fsMessage"></p><button class="small" style="margin-top:1cqw" onclick="document.getElementById('fsNotice').hidden=true">Закрыть</button></div>
+<section id="intro" class="active"><div style="font-size:4cqw">✦ ❄ ✦</div><h1>Ёлка чудес</h1><div class="year">2027</div><p>Новогоднее интерактивное шоу</p><button class="gold" onclick="sound('test');show('menu')">Начать праздник</button><span class="muted">Технический прототип 0.4</span></section>
+<section id="menu"><h2>Главное меню</h2><div class="menu"><button onclick="show('quiz')">🔐 Новогодний шифр</button><button onclick="show('cups')">🎄 Ёлка чудес</button><button onclick="show('scores')">🏆 Табло команд</button><button onclick="show('guests')">📷 Участники</button><button onclick="show('turn')">Чей ход?</button><button onclick="show('intro')">✨ Заставка</button></div><button class="small" onclick="resetAll()">Сбросить игру</button></section>
+<section id="guests">
+  <h2>Участники</h2>
+  <form id="guestForm">
+    <input id="guestName" aria-label="Имя участника" placeholder="Имя участника" maxlength="32" required>
+    <select id="guestTeam" aria-label="Команда"><option>Команда 1</option><option>Команда 2</option></select>
+    <label>Фото <input id="guestFile" type="file" accept="image/*" aria-label="Снять или выбрать фото участника"></label>
+    <button class="gold" type="submit">Добавить</button>
+  </form>
+  <p id="guestMessage" class="muted" role="status">Фото по желанию. Участники сохраняются на этом устройстве.</p>
+  <div id="guestList" aria-label="Список участников"></div>
+  <button class="small" id="toDraw">Чей ход?</button>
+</section>
+<section id="turn">
+  <h2>Чей ход?</h2>
+  <div id="chosenGuest" aria-live="polite"></div>
+  <button class="gold" id="drawGuest">Выбрать участника</button>
+  <button class="small" id="backToGuests">К участникам</button>
+</section>
 <section id="quiz"><h2>Новогодний шифр</h2><p class="muted">Расшифруйте слово: А = 1, Б = 2, В = 3… (с буквой Ё)</p><div style="font-size:4.5cqw;letter-spacing:.3em;color:#ffe1a0;font-weight:800">7 · 13 · 12 · 1</div><div id="timer">00:30</div><div class="line"><button class="gold" onclick="start()">Старт</button><button onclick="pause()">Пауза</button><button onclick="resetTimer()">↺</button><button onclick="reveal()">Ответ</button></div><div id="answer" aria-live="polite"></div></section>
 <section id="cups" class="treepage"><h2>Ёлка чудес</h2><div class="star">★</div><div id="tree"></div><p id="status" class="muted" aria-live="polite"></p><button class="small" onclick="undo()">↶ Отменить последнее открытие</button></section>
 <section id="scores"><h2>Табло команд</h2><div class="line" style="gap:8cqw"><div><p>Команда 1</p><div id="big0" class="year">0</div><div class="line"><button onclick="add(0,-1)">−1</button><button class="gold" onclick="add(0,1)">+1</button></div></div><div><p>Команда 2</p><div id="big1" class="year">0</div><div class="line"><button onclick="add(1,-1)">−1</button><button class="gold" onclick="add(1,1)">+1</button></div></div></div></section>
@@ -24,4 +56,127 @@ async function toggleFullscreen(){
 for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,syncFullscreen);
 for(const event of ['fullscreenerror','webkitfullscreenerror'])document.addEventListener(event,()=>fullscreenNotice('Не удалось включить полноэкранный режим в этом браузере.'));
 syncFullscreen();
+(() => {
+  const key = 'elka2027-guests-v1';
+  const form = $('guestForm');
+  let state;
+  function notice(message) { $('guestMessage').textContent = message; }
+  try {
+    state = JSON.parse(localStorage.getItem(key)) || { guests: [], drawn: [] };
+    if (!Array.isArray(state.guests) || !Array.isArray(state.drawn)) throw new Error();
+  } catch {
+    notice('Не удалось прочитать список. Проверьте хранилище браузера.');
+    form.querySelector('button').disabled = true;
+    return;
+  }
+  function saveState(next) {
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      state = next;
+      return true;
+    } catch {
+      const message = 'Не удалось сохранить изменения. Проверьте свободное место на устройстве.';
+      notice(message);
+      $('chosenGuest').textContent = message;
+      return false;
+    }
+  }
+  function portrait(guest) {
+    const node = document.createElement(guest.photo ? 'img' : 'span');
+    node.className = 'portrait';
+    if (guest.photo) {
+      node.src = guest.photo;
+      node.alt = '';
+    } else {
+      node.textContent = Array.from(guest.name)[0].toLocaleUpperCase('ru');
+    }
+    return node;
+  }
+  async function thumbnail(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 256;
+      canvas.getContext('2d').drawImage(img, (img.naturalWidth-side)/2,
+        (img.naturalHeight-side)/2, side, side, 0, 0, 256, 256);
+      return canvas.toDataURL('image/jpeg', 0.78);
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function renderDraw() {
+    const chosen = $('chosenGuest');
+    const last = state.guests.find(g => g.id === state.drawn[state.drawn.length-1]);
+    chosen.replaceChildren();
+    if (last) {
+      const name = document.createElement('h3');
+      name.textContent = last.name;
+      chosen.append(portrait(last), name, document.createTextNode(last.team));
+    } else {
+      chosen.textContent = state.guests.length ? 'Кто начнёт?' : 'Сначала добавьте участников.';
+    }
+    $('drawGuest').disabled = !state.guests.length;
+    $('drawGuest').textContent = state.guests.length && state.drawn.length === state.guests.length
+      ? 'Начать новый круг' : 'Выбрать участника';
+  }
+  function render() {
+    const list = $('guestList');
+    list.replaceChildren();
+    for (const guest of state.guests) {
+      const row = document.createElement('div');
+      row.className = 'guestRow';
+      const name = document.createElement('strong');
+      name.textContent = guest.name;
+      const remove = document.createElement('button');
+      remove.className = 'small';
+      remove.textContent = 'Удалить';
+      remove.setAttribute('aria-label', 'Удалить участника ' + guest.name);
+      remove.onclick = () => {
+        if (!confirm('Удалить участника «' + guest.name + '»?')) return;
+        if (saveState({ guests: state.guests.filter(g => g.id !== guest.id),
+                        drawn: state.drawn.filter(id => id !== guest.id) })) {
+          render();
+          notice('Участник удалён.');
+        }
+      };
+      row.append(portrait(guest), name, document.createTextNode(guest.team), remove);
+      list.append(row);
+    }
+    renderDraw();
+  }
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    const name = $('guestName').value.trim();
+    if (!name) { notice('Введите имя участника.'); return; }
+    const team = $('guestTeam').value;
+    const file = $('guestFile').files[0];
+    button.disabled = true;
+    try {
+      const guest = { id: crypto.randomUUID(), name, team, photo: file ? await thumbnail(file) : '' };
+      if (saveState({ ...state, guests: [...state.guests, guest] })) {
+        $('guestName').value = '';
+        $('guestFile').value = '';
+        render();
+        notice('Добавлен участник: ' + name);
+      }
+    } catch {
+      notice('Не удалось добавить участника. Попробуйте фото JPEG или PNG.');
+    } finally { button.disabled = false; }
+  };
+  $('drawGuest').onclick = () => {
+    let drawn = state.drawn;
+    let pool = state.guests.filter(g => !drawn.includes(g.id));
+    if (!pool.length) { drawn = []; pool = state.guests; }
+    if (!pool.length) return;
+    const next = pool[Math.floor(Math.random() * pool.length)];
+    if (saveState({ ...state, drawn: [...drawn, next.id] })) { renderDraw(); sound('open'); }
+  };
+  $('toDraw').onclick = () => show('turn');
+  $('backToGuests').onclick = () => show('guests');
+  render();
+})();
 </script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(console.error);}</script></body></html>
