@@ -29,14 +29,24 @@ const server=http.createServer((req,res)=>{
   res.setHeader('Content-Type','text/html;charset=utf-8');res.end(page)
 })
 const wss=new WebSocketServer({server,maxPayload:2048,verifyClient:({origin,req})=>origin==='http://'+req.headers.host&&[root,'http://127.0.0.1:'+port].includes(origin)})
-const players=new Map()
-let phase='idle', round=0, rev=0, winner='', excluded=[], last=null
+const store=require('./store.cjs'), saved=store.saved
+const players=new Map(saved?.players||[])
+let phase='idle', round=0, rev=0, winner='', excluded=[], showQR=false
+if(saved)({phase,round,rev,winner,excluded}=saved)
+function commit(label){
+  const roster=[...players].filter(([,p])=>p.name).map(([key,{id,name}])=>[key,{id,name}])
+  store.write(label,{players:roster,phase,round,rev,winner,excluded})
+  publish()
+}
 function publish(){
   const list=[...players.values()].map(({id,name,socket,lastSeen})=>({id,name,online:!!socket,ready:!!socket&&Date.now()-lastSeen<9000}))
-  const state={list:list.filter(p=>p.name),phase,round,rev,winner,excluded,root}
-  for(const s of wss.clients)if(s.role&&s.readyState===1)s.send(JSON.stringify({...state,me:s.player?.id,admin:s.role==='host'}))
+  const state={list:list.filter(p=>p.name),phase,round,rev,winner,excluded,root,showQR}
+  for(const s of wss.clients)if(s.role&&s.readyState===1)s.send(JSON.stringify({...state,log:s.role==='host'?store.log():undefined,me:s.player?.id,admin:s.role==='host'}))
 }
-function change(next,id=''){phase=next;winner=id;rev++;publish()}
+function change(next,id=''){const who=[...players.values()].find(p=>p.id===(id||winner))?.name
+  const label={idle:'Сбор гостей',open:phase==='locked'?'Передача хода · '+who:'Кнопки открыты',locked:'Право ответа · '+who,done:'Верно · '+who}[next]
+  phase=next;winner=id;rev++;showQR=false
+  commit('Раунд '+round+' · '+label)}
 wss.on('connection',s=>{
   s.alive=true
   s.on('pong',()=>s.alive=true)
@@ -71,12 +81,13 @@ wss.on('connection',s=>{
       if(m.action==='join'&&!p.name&&typeof m.name==='string'){
         const name=m.name.trim().slice(0,24)
         if(!name||[...players.values()].some(a=>a.name.toLowerCase()===name.toLowerCase()))return s.send(JSON.stringify({error:'Выберите другое имя'}))
-        p.name=name;publish()
+        p.name=name;commit('В игре · '+name)
       }
       if(p.name&&m.action==='buzz'&&phase==='open'&&m.rev===rev&&!excluded.includes(p.id))change('locked',p.id)
       return
     }
     if(s.role!=='host'||m.rev!==rev)return
+    if(m.action==='qr'){showQR=!showQR;publish();return}
     if(m.action==='start'&&['idle','done'].includes(phase)){round++;excluded=[];change('open')}
     else if(m.action==='wrong'&&phase==='locked'){excluded.push(winner);change('open')}
     else if(m.action==='yes'&&phase==='locked')change('done',winner)

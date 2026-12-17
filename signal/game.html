@@ -8,7 +8,7 @@
 <form hidden><input required maxlength="20" placeholder="Ваше имя" autocomplete="off"><button class="gold">Войти</button></form>
 <p id="warn"></p><section id="controls"></section><div id="list"></div>
 <div id="code" hidden><img src="/qr" alt="Вход для игроков"><small id="url"></small></div>
-<small>❄　Первый сигнал　·　0.11.1</small></main>
+<small>❄　Первый сигнал　·　0.12</small></main>
 <script>
 const el=id=>document.getElementById(id), role=location.pathname.slice(1)||'player', form=document.querySelector('form')
 let socket,state,stop=false
@@ -49,15 +49,26 @@ function draw(){
   const b=document.createElement('button');b.textContent=label;b.className=gold?'gold':''
   b.onclick=()=>send(action,{id});controls.append(b);return b
  }
- el('status').textContent='● На связи　·　'+(admin?'Ведущий':player?.name|| (role==='tv'?'Зал':'Игрок'))+'　·　'+(round?'Раунд '+round:'Сбор гостей')
+ el('status').textContent='● На связи　·　'+(admin?'Ведущий':player?.name|| (role==='tv'?'Зал':'Игрок'))+'　·　'+(!idle?'Раунд '+round:'Сбор гостей')
  el('title').textContent=idle?'Первый сигнал':open?'Кто знает?':first?.name
  el('info').textContent=idle?'Игроков на связи — '+active.length:open?'Кнопки открыты':done?'Верно! ✦':winner===me?'Отвечаешь ты!':'Право ответа'
- el('code').hidden=role!=='tv'||!idle;el('url').textContent=root
+ el('code').hidden=role!=='tv'||(!idle&&!state.showQR);el('url').textContent=root
  form.hidden=role!=='player'||!!player
  if(admin){
   if(idle||done)button(done?'Следующий раунд':'Открыть кнопки','start',true)
   if(phase==='locked'){button('Верно','yes',true);button('Ошибка · передать ход','wrong')}
-  if(!idle)button('К сбору гостей','cancel')
+  if(!idle){button(state.showQR?'Скрыть QR-код':'Показать QR-код','qr');button('К сбору гостей','cancel')}
+  const history=document.createElement('details'),head=document.createElement('summary')
+  head.textContent='Репетиция · журнал последних действий'
+  history.open=sessionStorage.getItem('history')==='yes'
+  history.ontoggle=()=>sessionStorage.setItem('history',history.open?'yes':'no')
+  history.append(head)
+  for(const entry of state.log){
+    const row=document.createElement('p')
+    row.textContent=new Date(entry.stamp).toLocaleTimeString('ru-RU')+' · '+entry.label
+    history.append(row)
+  }
+  el('list').append(history)
   const note=document.createElement('p');note.textContent=open?'Дать слово вручную':'Участники · на связи '+active.length;controls.append(note);const legend=document.createElement('small');legend.textContent='🟢 В игре　🟡 Нет активности　⚪ Нет связи';controls.append(legend)
   list.forEach(p=>{button((p.ready?'🟢 ':p.online?'🟡 ':'⚪ ')+p.name,'manual',false,p.id).disabled=!open||excluded.includes(p.id)})
   if(open&&!list.some(p=>!excluded.includes(p.id)))note.textContent='Попытки закончились. Вернитесь к сбору гостей.'
