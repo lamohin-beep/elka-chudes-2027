@@ -32,7 +32,7 @@ const wss=new WebSocketServer({server,maxPayload:2048,verifyClient:({origin,req}
 const players=new Map()
 let phase='idle', round=0, rev=0, winner='', excluded=[], last=null
 function publish(){
-  const list=[...players.values()].map(({id,name,socket})=>({id,name,online:!!socket}))
+  const list=[...players.values()].map(({id,name,socket,lastSeen})=>({id,name,online:!!socket,ready:!!socket&&Date.now()-lastSeen<9000}))
   const state={list:list.filter(p=>p.name),phase,round,rev,winner,excluded,root}
   for(const s of wss.clients)if(s.role&&s.readyState===1)s.send(JSON.stringify({...state,me:s.player?.id,admin:s.role==='host'}))
 }
@@ -56,12 +56,18 @@ wss.on('connection',s=>{
           p={id:token(),name:'',socket:null};players.set(key,p)
           s.send(JSON.stringify({key}))
         }
-        p.socket?.close(4001);p.socket=s;s.player=p
+        p.socket?.close(4001);p.socket=s;s.player=p;p.lastSeen=m.visible?Date.now():0
       }
       publish();return
     }
     const p=s.player
     if(p&&p.socket===s){
+      if(m.action==='presence'){
+        const before=Date.now()-p.lastSeen<9000
+        p.lastSeen=m.visible?Date.now():0
+        if(before!==!!m.visible)publish()
+        return
+      }
       if(m.action==='join'&&!p.name&&typeof m.name==='string'){
         const name=m.name.trim().slice(0,24)
         if(!name||[...players.values()].some(a=>a.name.toLowerCase()===name.toLowerCase()))return s.send(JSON.stringify({error:'Выберите другое имя'}))
@@ -78,6 +84,11 @@ wss.on('connection',s=>{
     else if(m.action==='manual'&&phase==='open'&&[...players.values()].some(a=>a.name&&a.id===m.id&&!excluded.includes(a.id)))change('locked',m.id)
   })
 })
+setInterval(()=>{
+  for(const p of players.values())if(p.socket&&p.lastSeen&&Date.now()-p.lastSeen>=9000){
+    p.lastSeen=0;publish()
+  }
+},1000)
 setInterval(()=>{for(const s of wss.clients){if(!s.alive)s.terminate();else{s.alive=false;s.ping()}}},6000)
 server.on('error',e=>{console.error('Не удалось запустить игру.',e.message);process.exit(1)})
 server.listen(port,'0.0.0.0',()=>console.log('Пульт на Mac: http://127.0.0.1:'+port+'/setup\nЗал: '+root+'/tv'))
